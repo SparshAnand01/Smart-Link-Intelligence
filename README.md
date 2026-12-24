@@ -92,6 +92,7 @@ Open `http://localhost:5000` in your browser.
 
 All optional configuration lives in `.env` (see [`.env.example`](.env.example)).
 
+
 | Variable | Purpose |
 |---|---|
 | `FLASK_SECRET` | Flask session-signing key. Defaults to a development-only secret if unset. Set a long, random secret in production. |
@@ -101,10 +102,16 @@ All optional configuration lives in `.env` (see [`.env.example`](.env.example)).
 | `FLASK_DEBUG` | Enables debug-mode handling during secret-key validation. Do not enable debug mode in production. |
 | `TRUST_PROXY_HEADERS` | Set to `1` only when running behind a trusted reverse proxy. Defaults to `0`. |
 | `PROXY_HOP_COUNT` | Number of trusted proxy hops used when resolving the client IP. Defaults to `1`. |
-| `EMAIL_USER` | Gmail SMTP address used to send emails. |
-| `EMAIL_PASS` | Gmail SMTP app password. If either email credential is missing, emails are mocked and printed to the console. |
+| `EMAIL_USER` | SMTP email address used for application emails. |
+| `EMAIL_PASS` | SMTP app password. If email credentials are missing, email sending is mocked and printed to the console. |
 | `IP2LOCATION_API_KEY` | Optional API key for IP geolocation lookups. |
 | `SMARTLINK_DB` | Optional path to the SQLite database file. Defaults to `smart_links.db` in the project root. |
+| `AUTH_RATE_LIMIT_ENABLED` | Set to `0`/`false` to disable sliding-window throttling on auth and `/contact` routes (enabled by default). |
+| `AUTH_RATE_LIMIT_BYPASS` | Set to `1`/`true` to bypass auth/contact rate limits in automated test environments. |
+| `AUTH_RATE_LIMIT_MAX_KEYS` | Maximum in-memory sliding-window buckets retained per worker process (defaults to `10000`). |
+| `AUTH_LIMIT_<ACTION>_MAX` / `_WINDOW` | Override default limit and window seconds for `LOGIN` (`5/60s`), `ADMIN_LOGIN` (`5/300s`), `SIGNUP` (`5/300s`), `FORGOT_PASSWORD` (`5/300s`), `RESET_PASSWORD` (`5/300s`), or `CONTACT` (`5/300s`). |
+
+> **Multi-worker note:** Both `DDoSProtection` and `AuthRateLimiter` store sliding-window counters in per-process memory. When running multiple WSGI/Gunicorn workers, each worker maintains independent rate-limit counters unless backed by a shared external store.
 
 ### Password Reset
 
@@ -118,6 +125,7 @@ The application supports password reset through the following files:
 Password-reset emails are sent using the configured SMTP credentials. If email credentials are missing, email sending is mocked and the message is printed to the console.
 
 Password-reset links expire after **one hour**.
+
 
 ---
 
